@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Phone Repair Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Leaflet.js - Free OpenStreetMap (No API key needed!) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- face-api.js for image analysis -->
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <!-- Firebase SDK -->
+    <!-- Try ES module first, fallback to legacy if it fails -->
+    <script type="module">
+        // Try to load as ES module
+        import('./firebase-config.js').catch(error => {
+            console.warn('⚠️ ES module failed, trying legacy mode...', error);
+            // Load legacy version
+            const script = document.createElement('script');
+            script.src = 'firebase-config-legacy.js';
+            document.head.appendChild(script);
+        });
+    </script>
+    <!-- Fallback: Load legacy version if modules not supported -->
+    <script>
+        // Check if modules are supported, if not load legacy immediately
+        if (!('noModule' in HTMLScriptElement.prototype)) {
+            console.log('📦 Loading Firebase in legacy mode (no module support)');
+            const script = document.createElement('script');
+            script.src = 'firebase-config-legacy.js';
+            document.head.appendChild(script);
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+            <div class="header">
+                <button class="menu-toggle-btn" id="menuToggleBtn" title="Open Menu">
+                    <span>☰</span>
+                </button>
+                <div class="header-icon">📱</div>
+                <div>
+                    <h1>AI Phone Repair Assistant</h1>
+                    <div style="font-size: 12px; opacity: 0.9;">Your 24/7 phone repair specialist</div>
+                </div>
+                <div class="status">
+                    <div class="status-dot"></div>
+                    <span>Online</span>
+                </div>
+            </div>
+
+            <!-- Sidebar Menu -->
+            <div class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <h2>Menu</h2>
+                    <button class="sidebar-close-btn" id="sidebarCloseBtn">&times;</button>
+                </div>
+                <div class="sidebar-content">
+                    <div class="menu-section">
+                        <div class="menu-item active" data-section="chat">
+                            <span class="menu-icon">💬</span>
+                            <span class="menu-text">Chat</span>
+                        </div>
+                        <div class="menu-item" data-section="appointments">
+                            <span class="menu-icon">📅</span>
+                            <span class="menu-text">My Appointments</span>
+                            <span class="menu-badge" id="appointmentsBadge">0</span>
+                        </div>
+                        <div class="menu-item" data-section="history">
+                            <span class="menu-icon">📋</span>
+                            <span class="menu-text">Chat History</span>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-section">
+                        <div class="menu-section-title">Quick Actions</div>
+                        <div class="menu-item" data-action="new-appointment">
+                            <span class="menu-icon">➕</span>
+                            <span class="menu-text">New Appointment</span>
+                        </div>
+                        <div class="menu-item" data-action="view-location">
+                            <span class="menu-icon">📍</span>
+                            <span class="menu-text">View Location</span>
+                        </div>
+                        <div class="menu-item" data-action="get-estimate">
+                            <span class="menu-icon">💰</span>
+                            <span class="menu-text">Get Estimate</span>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-section">
+                        <div class="menu-section-title">Information</div>
+                        <div class="menu-item" data-action="services">
+                            <span class="menu-icon">🔧</span>
+                            <span class="menu-text">Our Services</span>
+                        </div>
+                        <div class="menu-item" data-action="hours">
+                            <span class="menu-icon">🕒</span>
+                            <span class="menu-text">Business Hours</span>
+                        </div>
+                        <div class="menu-item" data-action="contact">
+                            <span class="menu-icon">📞</span>
+                            <span class="menu-text">Contact Us</span>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-section">
+                        <div class="menu-item" data-action="dashboard">
+                            <span class="menu-icon">📊</span>
+                            <span class="menu-text">Business Dashboard</span>
+                        </div>
+                        <div class="menu-item" data-action="help">
+                            <span class="menu-icon">❓</span>
+                            <span class="menu-text">Help & Support</span>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-section" id="authMenuSection">
+                        <div class="menu-section-title">Account</div>
+                        <div class="menu-item" data-section="profile" id="profileMenuItem" style="display: none;">
+                            <span class="menu-icon">👤</span>
+                            <span class="menu-text">My Profile</span>
+                        </div>
+                        <div class="menu-item" data-action="signin" id="signinMenuItem">
+                            <span class="menu-icon">🔐</span>
+                            <span class="menu-text">Sign In</span>
+                        </div>
+                        <div class="menu-item" data-action="signup" id="signupMenuItem">
+                            <span class="menu-icon">📝</span>
+                            <span class="menu-text">Sign Up</span>
+                        </div>
+                        <div class="menu-item" data-action="signout" id="signoutMenuItem" style="display: none;">
+                            <span class="menu-icon">🚪</span>
+                            <span class="menu-text">Sign Out</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar Overlay -->
+            <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+            <!-- Welcome Screen (shown when not authenticated) -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <div class="welcome-content">
+                    <div class="welcome-icon">📱</div>
+                    <h1>Welcome to AI Phone Repair Assistant</h1>
+                    <p>Your 24/7 phone repair specialist</p>
+                    <div class="welcome-buttons">
+                        <button class="welcome-btn primary" onclick="showSignInModal()">🔐 Sign In</button>
+                        <button class="welcome-btn secondary" onclick="showSignUpModal()">📝 Sign Up</button>
+                    </div>
+                    <p class="welcome-guest" onclick="continueAsGuest()" style="margin-top: 20px; color: #667eea; cursor: pointer; text-decoration: underline;">Continue as Guest</p>
+                </div>
+            </div>
+
+            <div class="main-content" id="mainContent" style="display: none;">
+                <!-- Chat Section -->
+                <div class="content-section active" id="chatSection">
+                    <div class="chat-container" id="chatContainer">
+                        <div class="message ai">
+                            <div class="message-avatar">🤖</div>
+                            <div class="message-content">
+                                <div>Hello! I'm your AI Phone Repair Assistant. I specialize in phone repairs and I'm here to help you with:</div>
+                                <div class="quick-actions" style="margin-top: 15px;">
+                                    <span class="service-badge">📱 Screen Repair</span>
+                                    <span class="service-badge">🔋 Battery Replacement</span>
+                                    <span class="service-badge">💧 Water Damage</span>
+                                    <span class="service-badge">🔌 Charging Port Fix</span>
+                                    <span class="service-badge">📅 Schedule Repair</span>
+                                    <span class="service-badge">💰 Get Estimate</span>
+                                </div>
+                                <div style="margin-top: 15px;">What phone issue can I help you with today?</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointments Section -->
+                <div class="content-section" id="appointmentsSection">
+                    <div class="section-header">
+                        <h2>📅 My Appointments</h2>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <select id="appointmentFilter" class="filter-select" onchange="filterAppointments()">
+                                <option value="all">All Appointments</option>
+                                <option value="pending">Pending</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                            <button class="refresh-btn" onclick="loadAppointmentsList()">🔄 Refresh</button>
+                        </div>
+                    </div>
+                    <div class="appointments-list-container" id="appointmentsListContainer">
+                        <div class="loading-state">
+                            <div class="loading-spinner"></div>
+                            <p>Loading your appointments...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat History Section -->
+                <div class="content-section" id="historySection">
+                    <div class="section-header">
+                        <h2>📋 Chat History</h2>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <input type="text" id="historySearch" class="search-input" placeholder="🔍 Search history..." onkeyup="searchChatHistory()" style="padding: 8px 16px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; width: 200px;">
+                            <button class="refresh-btn" onclick="loadChatHistory()">🔄 Refresh</button>
+                        </div>
+                    </div>
+                    <div class="history-list-container" id="historyListContainer">
+                        <div class="loading-state">
+                            <div class="loading-spinner"></div>
+                            <p>Loading chat history...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Section -->
+                <div class="content-section" id="profileSection">
+                    <div class="section-header">
+                        <h2>👤 My Profile</h2>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <button class="refresh-btn" onclick="loadUserProfile()">🔄 Refresh</button>
+                            <button class="refresh-btn" onclick="editProfile()" id="editProfileBtn" style="display: none;">✏️ Edit</button>
+                        </div>
+                    </div>
+                    <div class="profile-container" id="profileContainer">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">👤</div>
+                            <h3>Please Sign In</h3>
+                            <p>Sign in to view and manage your profile.</p>
+                            <button class="appointment-action-btn primary" onclick="handleMenuAction('signin')" style="margin-top: 20px;">Sign In</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-container">
+                <label for="imageInput" class="image-upload-btn" title="Upload photo">
+                    📷
+                </label>
+                <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                <input type="text" id="userInput" placeholder="Describe your phone issue or upload a photo..." autocomplete="off">
+                <button id="sendButton">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map Modal -->
+    <div id="mapModal" class="map-modal">
+        <div class="map-modal-content">
+            <div class="map-modal-header">
+                <h2>📍 Our Location</h2>
+                <button class="map-close-btn" id="closeMapBtn">&times;</button>
+            </div>
+            <div id="map" class="map-container"></div>
+            <div class="map-info">
+                <p><strong>Address:</strong> <span id="storeAddress">221 Glendale Avenue, St. Catharines, ON L2T 2K9 (Pen Centre)</span></p>
+                <p><strong>Hours:</strong> Monday - Saturday, 9AM - 7PM</p>
+                <a href="#" id="directionsLink" target="_blank" class="directions-btn">Get Directions</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Confirmation Modal -->
+    <div id="appointmentModal" class="appointment-modal">
+        <div class="appointment-modal-content">
+            <div class="appointment-modal-header">
+                <h2>📅 Confirm Appointment</h2>
+                <button class="appointment-close-btn" id="closeAppointmentBtn">&times;</button>
+            </div>
+            <div class="appointment-modal-body">
+                <div class="appointment-confirm-icon">✅</div>
+                <h3>Please review your appointment details:</h3>
+                
+                <!-- Customer Information Section -->
+                <div class="customer-info-section">
+                    <h4>👤 Your Information</h4>
+                    <div id="appointmentFormError" class="auth-error" style="display: none; margin-bottom: 16px;"></div>
+                    <div class="form-group">
+                        <label for="customerName">Full Name *</label>
+                        <input type="text" id="customerName" placeholder="Enter your full name" required>
+                        <span class="field-error" id="customerNameError" style="display: none; color: #dc2626; font-size: 12px; margin-top: 4px;"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="customerPhone">Phone Number *</label>
+                        <input type="tel" id="customerPhone" placeholder="(555) 123-4567" required>
+                        <span class="field-error" id="customerPhoneError" style="display: none; color: #dc2626; font-size: 12px; margin-top: 4px;"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="customerEmail">Email (Optional)</label>
+                        <input type="email" id="customerEmail" placeholder="your.email@example.com">
+                        <span class="field-error" id="customerEmailError" style="display: none; color: #dc2626; font-size: 12px; margin-top: 4px;"></span>
+                    </div>
+                </div>
+                
+                <!-- Appointment Details -->
+                <div class="appointment-details-confirm">
+                    <h4>📋 Appointment Details</h4>
+                    <div class="detail-row">
+                        <span class="detail-label">📱 Phone Model:</span>
+                        <span class="detail-value" id="confirmPhoneModel">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">🔧 Service:</span>
+                        <span class="detail-value" id="confirmService">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">💰 Price:</span>
+                        <span class="detail-value" id="confirmPrice">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">⏱️ Repair Time:</span>
+                        <span class="detail-value" id="confirmTime">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">🛡️ Warranty:</span>
+                        <span class="detail-value" id="confirmWarranty">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">📅 Day:</span>
+                        <span class="detail-value" id="confirmDay">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">🕐 Time Slot:</span>
+                        <span class="detail-value" id="confirmTimeSlot">-</span>
+                    </div>
+                </div>
+                
+                <!-- AI Suggestions Section -->
+                <div class="ai-suggestions-section" id="aiSuggestionsSection">
+                    <div class="ai-loading-small">
+                        <div class="ai-spinner-small"></div>
+                        <span>🤖 AI is analyzing best times...</span>
+                    </div>
+                </div>
+                
+                <!-- Appointment Notes -->
+                <div class="appointment-notes-section">
+                    <label for="appointmentNotes">📝 Additional Notes (Optional)</label>
+                    <textarea id="appointmentNotes" placeholder="Any special instructions or details about your phone issue..." rows="3"></textarea>
+                </div>
+                
+                <div class="appointment-note">
+                    <p>📍 <strong>Location:</strong> 221 Glendale Avenue, St. Catharines, ON L2T 2K9 (Pen Centre)</p>
+                    <p>🕒 <strong>Hours:</strong> Monday - Saturday, 9AM - 7PM</p>
+                </div>
+            </div>
+            <div class="appointment-modal-footer">
+                <button class="appointment-btn appointment-btn-cancel" id="cancelAppointmentBtn">Cancel</button>
+                <button class="appointment-btn appointment-btn-confirm" id="confirmAppointmentBtn">Confirm Appointment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign In Modal -->
+    <div id="signInModal" class="auth-modal">
+        <div class="auth-modal-content">
+            <div class="auth-modal-header">
+                <h2>🔐 Sign In</h2>
+                <button class="auth-close-btn" id="closeSignInBtn">&times;</button>
+            </div>
+            <div class="auth-modal-body">
+                <form id="signInForm">
+                    <div class="auth-form-group">
+                        <label for="signInEmail">Email</label>
+                        <input type="email" id="signInEmail" placeholder="your.email@example.com" required>
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="signInPassword">Password</label>
+                        <input type="password" id="signInPassword" placeholder="Enter your password" required>
+                    </div>
+                    <div id="signInError" class="auth-error" style="display: none;"></div>
+                    <button type="submit" class="auth-submit-btn">Sign In</button>
+                </form>
+                <div class="auth-switch">
+                    <p>Don't have an account? <a href="#" id="switchToSignUp">Sign Up</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign Up Modal -->
+    <div id="signUpModal" class="auth-modal">
+        <div class="auth-modal-content">
+            <div class="auth-modal-header">
+                <h2>📝 Sign Up</h2>
+                <button class="auth-close-btn" id="closeSignUpBtn">&times;</button>
+            </div>
+            <div class="auth-modal-body">
+                <form id="signUpForm">
+                    <div class="auth-form-group">
+                        <label for="signUpName">Full Name</label>
+                        <input type="text" id="signUpName" placeholder="John Doe" required>
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="signUpEmail">Email</label>
+                        <input type="email" id="signUpEmail" placeholder="your.email@example.com" required>
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="signUpPhone">Phone Number (Optional)</label>
+                        <input type="tel" id="signUpPhone" placeholder="(555) 123-4567">
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="signUpPassword">Password</label>
+                        <input type="password" id="signUpPassword" placeholder="At least 6 characters" required minlength="6">
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="signUpPasswordConfirm">Confirm Password</label>
+                        <input type="password" id="signUpPasswordConfirm" placeholder="Re-enter your password" required minlength="6">
+                    </div>
+                    <div id="signUpError" class="auth-error" style="display: none;"></div>
+                    <button type="submit" class="auth-submit-btn">Create Account</button>
+                </form>
+                <div class="auth-switch">
+                    <p>Already have an account? <a href="#" id="switchToSignIn">Sign In</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="knowledgeBase.js"></script>
+    <script src="dataStorage.js"></script>
+    <script src="auth.js"></script>
+    <script src="seedData.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

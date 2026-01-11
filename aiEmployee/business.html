@@ -1,0 +1,2933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Dashboard - Mobilinq</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .dashboard-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: #1a1a1a;
+            padding: 40px;
+            border-radius: 24px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            gap: 24px;
+        }
+        
+        .dashboard-header > div:first-child {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .dashboard-header h1 {
+            margin: 0 0 8px 0;
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+        
+        .dashboard-header p {
+            margin: 0 0 12px 0;
+            color: #666;
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+        
+        .dashboard-header .nav-link {
+            flex-shrink: 0;
+            align-self: flex-start;
+            margin-top: 0;
+        }
+        
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .nav-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 32px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-card h3 {
+            margin: 0 0 16px 0;
+            color: #667eea;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+        
+        .stat-card .stat-value {
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 8px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .tabs {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        .tab {
+            padding: 14px 28px;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .tab:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .appointments-list, .chats-list {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            overflow: hidden;
+            min-height: 400px;
+        }
+        
+        .chats-list {
+            padding: 0;
+        }
+        
+        .appointment-item, .chat-session {
+            padding: 28px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .appointment-item:hover, .chat-session:hover {
+            background: rgba(102, 126, 234, 0.03);
+            transform: translateX(4px);
+        }
+        
+        .appointment-item:last-child, .chat-session:last-child {
+            border-bottom: none;
+        }
+        
+        .appointment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+        
+        .appointment-info {
+            flex: 1;
+        }
+        
+        .appointment-info h4 {
+            margin: 0 0 12px 0;
+            color: #1a1a1a;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .appointment-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .appointment-details span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 8px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .appointment-details strong {
+            color: #667eea;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .appointment-info h4 {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+        
+        .status-pending {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #d97706;
+        }
+        
+        .status-confirmed {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #2563eb;
+        }
+        
+        .status-completed {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #059669;
+        }
+        
+        .status-cancelled {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #dc2626;
+        }
+        
+        .appointment-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+        
+        .chat-session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .chat-session-header h4 {
+            margin: 0 0 8px 0;
+            color: #1a1a1a;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .chat-session-header > div {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .chat-messages {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 16px;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            margin-top: 16px;
+        }
+        
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.3);
+            border-radius: 4px;
+        }
+        
+        .chat-message {
+            margin-bottom: 16px;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            animation: slideIn 0.3s ease-out;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .chat-message:last-child {
+            margin-bottom: 0;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .chat-message.user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: 40px;
+            border-bottom-right-radius: 4px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .chat-message.ai {
+            background: white;
+            color: #1a1a1a;
+            margin-right: 40px;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        @media (max-width: 768px) {
+            .chat-message.user {
+                margin-left: 20px;
+            }
+            
+            .chat-message.ai {
+                margin-right: 20px;
+            }
+        }
+        
+        .chat-message-header {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 12px;
+            opacity: 0.9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .chat-message-header > span {
+            font-weight: 400;
+            opacity: 0.7;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 80px;
+            margin-bottom: 24px;
+            opacity: 0.5;
+        }
+        
+        .empty-state h3 {
+            color: #666;
+            margin-bottom: 12px;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .empty-state p {
+            color: #999;
+            font-size: 16px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.7;
+                transform: scale(1.1);
+            }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: #1a1a1a;
+            padding: 18px 24px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            animation: slideInRight 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        #realtimeStatus {
+            margin-top: 12px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 10px 16px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+        
+        #realtimeStatus span:not(#realtimeIndicator) {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        #realtimeStatus button {
+            padding: 6px 12px;
+            font-size: 11px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        #realtimeStatus button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        #realtimeStatus button:focus {
+            outline: 2px solid rgba(102, 126, 234, 0.5);
+            outline-offset: 2px;
+        }
+        
+        #realtimeStatus .btn-danger {
+            padding: 6px 12px;
+            font-size: 11px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        #realtimeStatus .btn-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+        
+        #realtimeIndicator {
+            flex-shrink: 0;
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #4ade80;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
+        }
+        
+        #realtimeIndicator.connecting {
+            background: #fbbf24;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+        }
+        
+        #realtimeIndicator.error {
+            background: #ef4444;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+            animation: none;
+        }
+        
+        /* Focus states for accessibility */
+        .btn:focus,
+        .tab:focus,
+        .quick-action-btn:focus,
+        .ai-refresh-btn:focus {
+            outline: 2px solid rgba(102, 126, 234, 0.5);
+            outline-offset: 2px;
+        }
+        
+        /* Ensure proper contrast for text */
+        .stat-card h3,
+        .overview-card h3,
+        .revenue-label {
+            color: #667eea;
+        }
+        
+        /* Fix for long URLs or text in messages */
+        .chat-message div,
+        .ai-insight-content {
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        /* Smooth transitions for interactive elements */
+        .btn,
+        .tab,
+        .quick-action-btn,
+        .stat-card,
+        .appointment-item,
+        .chat-session,
+        .ai-insight-card,
+        .overview-item {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                        background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                        box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                        color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Override for specific elements that need instant transitions */
+        .notification,
+        .ai-loading-spinner {
+            transition: none;
+        }
+        
+        /* Quick Actions Panel */
+        .quick-actions-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .quick-actions-panel h3 {
+            margin: 0 0 24px 0;
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        
+        .quick-action-btn {
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            text-decoration: none;
+            color: #1a1a1a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .quick-action-btn:hover {
+            transform: translateY(-4px);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        }
+        
+        .quick-action-btn .icon {
+            font-size: 32px;
+        }
+        
+        .quick-action-btn .label {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        /* Today's Overview */
+        .todays-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+        
+        .overview-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .overview-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .overview-card h3 {
+            margin: 0 0 20px 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .overview-item {
+            padding: 16px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+        
+        .overview-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateX(4px);
+        }
+        
+        .overview-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .overview-item-title {
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+        
+        .overview-item-details {
+            font-size: 13px;
+            color: #666;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .overview-item-details span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .empty-overview {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        
+        /* Revenue Summary */
+        .revenue-summary {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .revenue-summary h3 {
+            margin: 0 0 24px 0;
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        
+        .revenue-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .revenue-item {
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 16px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+        
+        .revenue-label {
+            font-size: 13px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .revenue-value {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .revenue-change {
+            font-size: 12px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .revenue-change.positive {
+            color: #10b981;
+        }
+        
+        .revenue-change.negative {
+            color: #ef4444;
+        }
+        
+        /* AI Insights Panel */
+        .ai-insights-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ai-insights-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .ai-insights-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .ai-insights-header h3 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .ai-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #666;
+            padding: 6px 12px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 12px;
+        }
+        
+        .ai-status.active {
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .ai-status.active::before {
+            content: '●';
+            color: #10b981;
+            animation: pulse 2s infinite;
+        }
+        
+        .ai-insights-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .ai-insight-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .ai-insight-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        
+        .ai-insight-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .ai-insight-content {
+            font-size: 14px;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+        
+        .ai-insight-content ul {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+        
+        .ai-insight-content li {
+            margin: 6px 0;
+        }
+        
+        .ai-loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .ai-loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(102, 126, 234, 0.1);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .ai-refresh-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .ai-refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Fix for scrollbar styling */
+        .chat-messages::-webkit-scrollbar,
+        .appointments-list::-webkit-scrollbar,
+        .chats-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track,
+        .appointments-list::-webkit-scrollbar-track,
+        .chats-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb,
+        .appointments-list::-webkit-scrollbar-thumb,
+        .chats-list::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.3);
+            border-radius: 4px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb:hover,
+        .appointments-list::-webkit-scrollbar-thumb:hover,
+        .chats-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(102, 126, 234, 0.5);
+        }
+        
+        /* Fix for text overflow */
+        .appointment-item,
+        .chat-session {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        /* Fix for button disabled state */
+        .ai-refresh-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* Fix for status badge text */
+        .status-badge {
+            white-space: nowrap;
+            display: inline-block;
+        }
+        
+        /* Fix for long text in overview items */
+        .overview-item-details {
+            word-break: break-word;
+        }
+        
+        /* Customer Management Styles */
+        .customer-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .customer-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+        
+        #customerSearch:focus,
+        #customerFilter:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            outline: none;
+        }
+        
+        .customer-modal {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .customer-modal > div {
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Fix for AI insights header on mobile */
+        .ai-insights-header {
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: left;
+                padding: 24px;
+                align-items: stretch;
+            }
+            
+            .dashboard-header > div:first-child {
+                width: 100%;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 28px;
+                text-align: left;
+            }
+            
+            .dashboard-header p {
+                text-align: left;
+            }
+            
+            .dashboard-header .nav-link {
+                align-self: stretch;
+                text-align: center;
+            }
+            
+            #realtimeStatus {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            #realtimeStatus button {
+                width: 100%;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            
+            .stat-card {
+                padding: 24px;
+            }
+            
+            .stat-card .stat-value {
+                font-size: 36px;
+            }
+            
+            .appointment-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            
+            .quick-actions-panel {
+                padding: 24px;
+            }
+            
+            .todays-overview {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            
+            .revenue-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .revenue-summary {
+                padding: 24px;
+            }
+            
+            .ai-insights-panel {
+                padding: 24px;
+            }
+            
+            .ai-insights-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .ai-insights-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+                padding: 8px;
+            }
+            
+            .tab {
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+            
+            .appointment-item,
+            .chat-session {
+                padding: 20px;
+            }
+            
+            .appointment-actions {
+                flex-direction: column;
+            }
+            
+            .appointment-actions .btn {
+                width: 100%;
+            }
+            
+            .notification {
+                top: 12px;
+                right: 12px;
+                left: 12px;
+                padding: 14px 18px;
+                font-size: 14px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .quick-actions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-header {
+                padding: 20px;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 24px;
+            }
+            
+            .dashboard-header p {
+                font-size: 14px;
+            }
+            
+            #realtimeStatus {
+                font-size: 12px;
+                padding: 8px 12px;
+            }
+            
+            .stat-card .stat-value {
+                font-size: 32px;
+            }
+            
+            .revenue-value {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <div>
+                <h1>📊 Business Dashboard</h1>
+                <p>Mobilinq - Phone Repair Shop</p>
+                <div id="realtimeStatus">
+                    <span id="realtimeIndicator"></span>
+                    <span>Connecting to real-time updates...</span>
+                    <button id="testFirebaseBtn" onclick="testFirebaseConnection()">Test Connection</button>
+                </div>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                <a href="index.html" class="nav-link">← Back to Chat</a>
+                <button onclick="loadUsers(); showTab('users');" class="nav-link" style="background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); cursor: pointer; font-size: 14px;">👥 View Users</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Chats</h3>
+                <div class="stat-value" id="statTotalChats">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Unique Sessions</h3>
+                <div class="stat-value" id="statUniqueSessions">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Appointments</h3>
+                <div class="stat-value" id="statTotalAppointments">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Pending Appointments</h3>
+                <div class="stat-value" id="statPendingAppointments">0</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions Panel -->
+        <div class="quick-actions-panel">
+            <h3>⚡ Quick Actions</h3>
+            <div class="quick-actions-grid">
+                <a href="index.html" class="quick-action-btn">
+                    <div class="icon">💬</div>
+                    <div class="label">New Chat</div>
+                </a>
+                <a href="#appointments-tab" class="quick-action-btn" onclick="showTab('appointments'); return false;">
+                    <div class="icon">📅</div>
+                    <div class="label">View Appointments</div>
+                </a>
+                <a href="#chats-tab" class="quick-action-btn" onclick="showTab('chats'); return false;">
+                    <div class="icon">📋</div>
+                    <div class="label">Chat Logs</div>
+                </a>
+                <div class="quick-action-btn" onclick="window.location.reload()">
+                    <div class="icon">🔄</div>
+                    <div class="label">Refresh Data</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revenue Summary -->
+        <div class="revenue-summary">
+            <h3>💰 Revenue Summary</h3>
+            <div class="revenue-grid">
+                <div class="revenue-item">
+                    <div class="revenue-label">Today's Revenue</div>
+                    <div class="revenue-value" id="revenueToday">$0</div>
+                    <div class="revenue-change positive" id="revenueTodayChange">
+                        <span>📈</span> <span>Calculating...</span>
+                    </div>
+                </div>
+                <div class="revenue-item">
+                    <div class="revenue-label">This Week</div>
+                    <div class="revenue-value" id="revenueWeek">$0</div>
+                    <div class="revenue-change positive" id="revenueWeekChange">
+                        <span>📈</span> <span>Calculating...</span>
+                    </div>
+                </div>
+                <div class="revenue-item">
+                    <div class="revenue-label">This Month</div>
+                    <div class="revenue-value" id="revenueMonth">$0</div>
+                    <div class="revenue-change positive" id="revenueMonthChange">
+                        <span>📈</span> <span>Calculating...</span>
+                    </div>
+                </div>
+                <div class="revenue-item">
+                    <div class="revenue-label">Total Revenue</div>
+                    <div class="revenue-value" id="revenueTotal">$0</div>
+                    <div class="revenue-change positive">
+                        <span>📈</span> <span>All Time</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Insights Panel -->
+        <div class="ai-insights-panel">
+            <div class="ai-insights-header">
+                <h3>🤖 AI Business Insights</h3>
+                <div>
+                    <span class="ai-status" id="aiStatus">Analyzing...</span>
+                    <button class="ai-refresh-btn" onclick="loadAIInsights()" id="aiRefreshBtn">🔄 Refresh</button>
+                </div>
+            </div>
+            <div class="ai-insights-content" id="aiInsightsContent">
+                <div class="ai-loading">
+                    <div class="ai-loading-spinner"></div>
+                    <p>AI is analyzing your business data...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Overview -->
+        <div class="todays-overview">
+            <div class="overview-card">
+                <h3>📅 Today's Appointments</h3>
+                <div id="todaysAppointments">
+                    <div class="empty-overview">
+                        <div style="font-size: 48px; margin-bottom: 12px;">📅</div>
+                        <p>No appointments scheduled for today</p>
+                    </div>
+                </div>
+            </div>
+            <div class="overview-card">
+                <h3>🔥 Recent Activity</h3>
+                <div id="recentActivity">
+                    <div class="empty-overview">
+                        <div style="font-size: 48px; margin-bottom: 12px;">💬</div>
+                        <p>No recent activity</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('appointments')">📅 Appointments</button>
+            <button class="tab" onclick="showTab('chats')">💬 Chat Logs</button>
+            <button class="tab" onclick="showTab('users')">👥 Users</button>
+        </div>
+
+        <div id="appointments-tab" class="tab-content active">
+            <div class="appointments-list" id="appointmentsList">
+                <!-- Appointments will be loaded here -->
+            </div>
+        </div>
+
+        <div id="chats-tab" class="tab-content">
+            <div class="chats-list" id="chatsList">
+                <!-- Chat logs will be loaded here -->
+            </div>
+        </div>
+
+        <div id="users-tab" class="tab-content">
+            <div class="appointments-list" id="usersList">
+                <!-- Customer management header -->
+                <div style="padding: 24px; border-bottom: 1px solid rgba(0, 0, 0, 0.05); background: rgba(102, 126, 234, 0.03);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 16px;">
+                        <h3 style="margin: 0; font-size: 20px; font-weight: 600; color: #1a1a1a;">👥 Customer Management</h3>
+                        <button class="btn btn-primary" onclick="refreshCustomers()">🔄 Refresh</button>
+                    </div>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+                        <input type="text" id="customerSearch" placeholder="🔍 Search customers by name, email, or phone..." 
+                               style="flex: 1; min-width: 250px; padding: 12px 16px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 14px; outline: none; transition: border-color 0.3s;"
+                               onkeyup="filterCustomers()" oninput="filterCustomers()">
+                        <select id="customerFilter" onchange="filterCustomers()" 
+                                style="padding: 12px 16px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 14px; background: white; cursor: pointer; outline: none;">
+                            <option value="all">All Customers</option>
+                            <option value="active">Active Customers</option>
+                            <option value="vip">VIP Customers</option>
+                            <option value="recent">Recent (Last 30 days)</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Customers will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <!-- Try ES module first, fallback to legacy if it fails -->
+    <script type="module">
+        // Try to load as ES module
+        import('./firebase-config.js').catch(error => {
+            console.warn('⚠️ ES module failed, trying legacy mode...', error);
+            // Load legacy version
+            const script = document.createElement('script');
+            script.src = 'firebase-config-legacy.js';
+            script.onerror = () => {
+                console.error('❌ Both module and legacy Firebase loading failed');
+                window.firebaseError = new Error('Firebase loading failed - Please use a web server (not file://)');
+                window.dispatchEvent(new CustomEvent('firebaseError', { detail: { message: 'Firebase loading failed' } }));
+            };
+            document.head.appendChild(script);
+        });
+    </script>
+    <!-- Fallback: Load legacy version if modules not supported -->
+    <script>
+        // Check if modules are supported, if not load legacy immediately
+        if (!('noModule' in HTMLScriptElement.prototype)) {
+            console.log('📦 Loading Firebase in legacy mode (no module support)');
+            const script = document.createElement('script');
+            script.src = 'firebase-config-legacy.js';
+            document.head.appendChild(script);
+        }
+    </script>
+    <script src="dataStorage.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Wait for Firebase to initialize
+        let firebaseReady = false;
+        let checkCount = 0;
+        const maxChecks = 100; // 10 seconds max (100 * 100ms)
+        
+        // Update status indicator
+        function updateConnectionStatus(status, message) {
+            const statusEl = document.getElementById('realtimeStatus');
+            const indicator = document.getElementById('realtimeIndicator');
+            
+            if (statusEl) {
+                // Remove all status classes from indicator
+                if (indicator) {
+                    indicator.className = '';
+                }
+                
+                if (status === 'connecting') {
+                    if (indicator) {
+                        indicator.className = 'connecting';
+                    }
+                    statusEl.innerHTML = `
+                        <span id="realtimeIndicator" class="connecting"></span>
+                        <span>${message}</span>
+                        <button id="testFirebaseBtn" onclick="testFirebaseConnection()">Test Connection</button>
+                    `;
+                } else if (status === 'connected') {
+                    if (indicator) {
+                        indicator.className = '';
+                    }
+                    statusEl.innerHTML = `
+                        <span id="realtimeIndicator"></span>
+                        <span>🟢 Real-time updates active</span>
+                        <button id="testFirebaseBtn" onclick="testFirebaseConnection()">Test Connection</button>
+                    `;
+                } else if (status === 'error') {
+                    if (indicator) {
+                        indicator.className = 'error';
+                    }
+                    statusEl.innerHTML = `
+                        <span id="realtimeIndicator" class="error"></span>
+                        <span>🔴 ${message}</span>
+                        <button class="btn btn-danger" onclick="location.reload()">Refresh</button>
+                    `;
+                }
+            }
+        }
+        
+        // Check if Firebase is ready
+        function checkFirebaseReady() {
+            checkCount++;
+            
+            // Check for Firebase error first
+            if (window.firebaseError) {
+                console.error('❌ Firebase error detected:', window.firebaseError);
+                updateConnectionStatus('error', `Firebase Error: ${window.firebaseError.message || 'Unknown error'}`);
+                loadDashboard(); // Still try to load
+                return;
+            }
+            
+            // Check if Firebase is ready
+            if (window.firebaseDatabase && (window.firebaseReady || window.firebaseInitialized)) {
+                firebaseReady = true;
+                console.log('✅ Firebase ready, loading dashboard...');
+                updateConnectionStatus('connected', 'Real-time updates active');
+                loadDashboard();
+                setupRealtimeListeners();
+                return;
+            }
+            
+            if (checkCount >= maxChecks) {
+                console.error('❌ Firebase initialization timeout after', checkCount * 100, 'ms');
+                console.log('Debug info:', {
+                    firebaseDatabase: !!window.firebaseDatabase,
+                    firebaseReady: window.firebaseReady,
+                    firebaseInitialized: window.firebaseInitialized,
+                    firebaseError: window.firebaseError
+                });
+                updateConnectionStatus('error', 'Connection timeout - Check console for details');
+                // Still try to load dashboard
+                loadDashboard();
+                return;
+            }
+            
+            // Update status while connecting
+            if (checkCount % 10 === 0) { // Update every 1 second
+                const seconds = Math.floor(checkCount * 100 / 1000);
+                updateConnectionStatus('connecting', `Connecting to real-time updates... (${seconds}s)`);
+            }
+            
+            setTimeout(checkFirebaseReady, 100);
+        }
+        
+        // Listen for Firebase ready event
+        window.addEventListener('firebaseReady', () => {
+            console.log('📡 Firebase ready event received');
+            if (!firebaseReady) {
+                firebaseReady = true;
+                updateConnectionStatus('connected', 'Real-time updates active');
+                loadDashboard();
+                setupRealtimeListeners();
+            }
+        });
+        
+        // Listen for Firebase error event
+        window.addEventListener('firebaseError', (event) => {
+            console.error('❌ Firebase error event received:', event.detail);
+            updateConnectionStatus('error', `Firebase Error: ${event.detail?.message || 'Unknown error'}`);
+        });
+        
+        // Test if ES modules are supported
+        function testModuleSupport() {
+            try {
+                // Check if browser supports ES modules
+                if (!('noModule' in HTMLScriptElement.prototype)) {
+                    console.warn('⚠️ Browser may not fully support ES modules');
+                }
+                
+                // Check if module script exists
+                const moduleScript = document.querySelector('script[type="module"][src*="firebase-config"]');
+                if (moduleScript) {
+                    console.log('✅ Firebase module script found in DOM');
+                    
+                    // Check if script has error
+                    moduleScript.addEventListener('error', (e) => {
+                        console.error('❌ Module script error:', e);
+                        window.firebaseError = new Error('Module script failed to load');
+                        updateConnectionStatus('error', 'Failed to load Firebase module');
+                    });
+                } else {
+                    console.error('❌ Firebase module script not found in DOM');
+                }
+            } catch (error) {
+                console.error('❌ Error testing module support:', error);
+            }
+        }
+        
+        // Start checking when page loads
+        window.addEventListener('load', () => {
+            console.log('🚀 Page loaded, checking Firebase...');
+            testModuleSupport();
+            updateConnectionStatus('connecting', 'Connecting to real-time updates...');
+            // Give module time to load
+            setTimeout(checkFirebaseReady, 1000);
+        });
+        
+        // Also check immediately if already loaded
+        if (window.firebaseDatabase && window.firebaseReady) {
+            firebaseReady = true;
+            updateConnectionStatus('connected', 'Real-time updates active');
+            loadDashboard();
+            setupRealtimeListeners();
+        }
+        
+        // Check immediately on script execution
+        testModuleSupport();
+        
+        // Show notification
+        function showNotification(message) {
+            // Remove existing notification
+            const existing = document.querySelector('.notification');
+            if (existing) {
+                existing.remove();
+            }
+            
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideInRight 0.3s ease-out reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize chat count
+        window.lastChatCount = 0;
+        
+        // Test Firebase connection function (available globally)
+        window.testFirebaseConnection = async function() {
+            if (typeof testFirebaseConnection === 'function') {
+                const result = await testFirebaseConnection();
+                if (result) {
+                    showNotification('✅ Firebase connection test passed!');
+                    console.log('✅ Firebase connection test passed');
+                } else {
+                    showNotification('❌ Firebase connection test failed - check console');
+                    console.error('❌ Firebase connection test failed');
+                }
+                return result;
+            } else {
+                showNotification('⚠️ Test function not available yet');
+                console.warn('⚠️ testFirebaseConnection function not available');
+                return false;
+            }
+        };
+
+        // Also try to set up listeners immediately if Firebase is already loaded
+        if (window.firebaseDatabase) {
+            setTimeout(() => {
+                setupRealtimeListeners();
+                loadDashboard();
+            }, 500);
+        }
+
+        // Load and display data
+        async function loadDashboard() {
+            await loadStatistics();
+            await loadAppointments();
+            await loadChatLogs();
+            await loadUsers();
+            await loadRevenueSummary();
+            await loadTodaysOverview();
+            await loadRecentActivity();
+            await loadAIInsights();
+        }
+
+        async function loadStatistics() {
+            await updateStatistics();
+        }
+
+        async function loadAppointments() {
+            try {
+                const appointments = await getAllAppointments();
+                renderAppointments(appointments);
+            } catch (error) {
+                console.error('Error loading appointments:', error);
+                const container = document.getElementById('appointmentsList');
+                if (container) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">⚠️</div>
+                            <h3>Error Loading Appointments</h3>
+                            <p>${error.message}</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        async function loadChatLogs() {
+            try {
+                const chats = await getAllChatLogs();
+                renderChatLogs(chats);
+            } catch (error) {
+                console.error('Error loading chat logs:', error);
+                const container = document.getElementById('chatsList');
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⚠️</div>
+                        <h3>Error Loading Chat Logs</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function showTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            if (event && event.target) {
+                event.target.classList.add('active');
+            } else {
+                // Find the tab button and activate it
+                document.querySelectorAll('.tab').forEach(tab => {
+                    if (tab.textContent.includes(tabName === 'appointments' ? '📅' : tabName === 'chats' ? '💬' : '👥')) {
+                        tab.classList.add('active');
+                    }
+                });
+            }
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            const tabElement = document.getElementById(tabName + '-tab');
+            if (tabElement) {
+                tabElement.classList.add('active');
+            }
+            
+            // Load data for the tab if needed
+            if (tabName === 'users') {
+                loadUsers();
+            }
+        }
+
+        async function handleUpdateStatus(appointmentId, newStatus) {
+            if (confirm(`Are you sure you want to mark this appointment as ${newStatus}?`)) {
+                await updateAppointmentStatus(appointmentId, newStatus);
+                // Real-time listener will automatically update the UI
+                await updateStatistics();
+            }
+        }
+
+        async function handleDeleteAppointment(appointmentId) {
+            if (confirm('Are you sure you want to delete this appointment?')) {
+                await deleteAppointment(appointmentId);
+                // Real-time listener will automatically update the UI
+                await updateStatistics();
+            }
+        }
+
+        // Store listener references to clean up if needed
+        let appointmentsListener = null;
+        let chatsListener = null;
+
+        // Set up real-time listeners
+        function setupRealtimeListeners() {
+            if (!window.firebaseDatabase) {
+                setTimeout(setupRealtimeListeners, 500);
+                return;
+            }
+
+            console.log('✅ Setting up real-time listeners...');
+            console.log('🔍 Firebase database available:', !!window.firebaseDatabase);
+            
+            // Update status indicator
+            const statusEl = document.getElementById('realtimeStatus');
+            if (statusEl) {
+                statusEl.innerHTML = `
+                    <span id="realtimeIndicator"></span>
+                    <span>🟢 Real-time updates active</span>
+                    <button id="testFirebaseBtn" onclick="testFirebaseConnection()">Test Connection</button>
+                `;
+            }
+            
+            // Test Firebase connection
+            if (window.firebaseDatabase) {
+                const testRef = window.firebaseRef(window.firebaseDatabase, 'test');
+                window.firebaseSet(testRef, { test: Date.now() }).then(() => {
+                    console.log('✅ Firebase connection test successful');
+                    window.firebaseRemove(testRef);
+                }).catch(err => {
+                    console.error('❌ Firebase connection test failed:', err);
+                });
+            }
+
+            // Listen to appointments changes
+            listenToAppointments((appointments) => {
+                console.log('📅 Appointments updated in real-time:', appointments.length);
+                renderAppointments(appointments);
+                updateStatistics();
+                loadRevenueSummary();
+                loadTodaysOverview();
+                loadRecentActivity();
+                // Refresh AI insights when appointments change
+                setTimeout(() => loadAIInsights(), 2000);
+            }).then(listener => {
+                appointmentsListener = listener;
+                if (listener) {
+                    console.log('✅ Appointments listener set up successfully');
+                }
+            }).catch(err => {
+                console.error('❌ Failed to set up appointments listener:', err);
+            });
+
+            // Listen to chats changes
+            listenToChats((chats) => {
+                console.log('💬 Real-time chat update received:', chats ? chats.length : 0, 'messages');
+                
+                if (chats && Array.isArray(chats) && chats.length > 0) {
+                    // Show notification if new messages arrived
+                    const previousCount = window.lastChatCount || 0;
+                    if (chats.length > previousCount) {
+                        console.log('🆕 New messages detected!', chats.length - previousCount, 'new messages');
+                        showNotification(`New chat messages: ${chats.length - previousCount} new`);
+                    }
+                    window.lastChatCount = chats.length;
+                    
+                    renderChatLogs(chats);
+                    updateStatistics();
+                    loadRecentActivity();
+                    // Refresh AI insights when chats change
+                    setTimeout(() => loadAIInsights(), 2000);
+                    
+                    // Auto-scroll to show latest messages if chats tab is active
+                    const chatsTab = document.getElementById('chats-tab');
+                    if (chatsTab && chatsTab.classList.contains('active')) {
+                        const chatsList = document.getElementById('chatsList');
+                        if (chatsList) {
+                            setTimeout(() => {
+                                chatsList.scrollTop = chatsList.scrollHeight;
+                            }, 200);
+                        }
+                    }
+                } else {
+                    // Handle empty state
+                    window.lastChatCount = 0;
+                    const container = document.getElementById('chatsList');
+                    if (container) {
+                        container.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-state-icon">💬</div>
+                                <h3>No Chat Logs Yet</h3>
+                                <p>Chat conversations will appear here.</p>
+                            </div>
+                        `;
+                    }
+                }
+            }).then(listener => {
+                chatsListener = listener;
+                if (listener) {
+                    console.log('✅ Chats listener set up successfully');
+                } else {
+                    console.error('❌ Failed to set up chats listener');
+                    // Retry after a delay
+                    setTimeout(() => {
+                        console.log('🔄 Retrying chats listener setup...');
+                        setupRealtimeListeners();
+                    }, 2000);
+                }
+            }).catch(err => {
+                console.error('❌ Error setting up chats listener:', err);
+                // Retry after a delay
+                setTimeout(() => {
+                    console.log('🔄 Retrying chats listener setup...');
+                    setupRealtimeListeners();
+                }, 2000);
+            });
+
+            console.log('✅ Real-time listeners active');
+        }
+
+        // Render appointments directly from data (for real-time updates)
+        function renderAppointments(appointments) {
+            const container = document.getElementById('appointmentsList');
+            
+            if (appointments.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <h3>No Appointments Yet</h3>
+                        <p>Appointments scheduled through the AI chat will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort by date (newest first)
+            appointments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            container.innerHTML = appointments.map(apt => {
+                const date = new Date(apt.createdAt);
+                const formattedDate = date.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                return `
+                    <div class="appointment-item">
+                        <div class="appointment-header">
+                            <div class="appointment-info">
+                                <h4>${apt.serviceName}</h4>
+                                <span class="status-badge status-${apt.status}">${apt.status}</span>
+                            </div>
+                            <div style="text-align: right; font-size: 12px; color: #999;">
+                                ${formattedDate}
+                            </div>
+                        </div>
+                        <div class="appointment-details">
+                            <span><strong>Phone:</strong> ${apt.phoneModel}</span>
+                            <span><strong>Price:</strong> ${apt.price}</span>
+                            <span><strong>Repair Time:</strong> ${apt.repairTime}</span>
+                            <span><strong>Warranty:</strong> ${apt.warranty}</span>
+                            <span><strong>Day:</strong> ${apt.day}</span>
+                            <span><strong>Time:</strong> ${apt.timeSlot}</span>
+                            ${apt.customerInfo && apt.customerInfo.name ? `<span><strong>Customer:</strong> ${apt.customerInfo.name}</span>` : ''}
+                            ${apt.userId ? `<span><strong>User ID:</strong> ${apt.userId.substring(0, 8)}...</span>` : ''}
+                        </div>
+                        <div class="appointment-actions">
+                            ${apt.status === 'pending' ? `
+                                <button class="btn btn-success" onclick="handleUpdateStatus('${apt.id}', 'confirmed')">✓ Confirm</button>
+                            ` : ''}
+                            ${apt.status === 'confirmed' ? `
+                                <button class="btn btn-success" onclick="handleUpdateStatus('${apt.id}', 'completed')">✓ Complete</button>
+                            ` : ''}
+                            ${apt.status !== 'cancelled' ? `
+                                <button class="btn btn-danger" onclick="handleUpdateStatus('${apt.id}', 'cancelled')">✗ Cancel</button>
+                            ` : ''}
+                            <button class="btn btn-danger" onclick="handleDeleteAppointment('${apt.id}')">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render chat logs directly from data (for real-time updates)
+        function renderChatLogs(chats) {
+            const container = document.getElementById('chatsList');
+            if (!container) {
+                console.error('Chats list container not found');
+                return;
+            }
+            
+            if (!chats || chats.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💬</div>
+                        <h3>No Chat Logs Yet</h3>
+                        <p>Chat conversations will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            console.log('🔄 Rendering', chats.length, 'chat messages');
+
+            // Group chats by session
+            const sessions = {};
+            chats.forEach(chat => {
+                if (!chat || !chat.sessionId) {
+                    console.warn('Invalid chat entry:', chat);
+                    return;
+                }
+                if (!sessions[chat.sessionId]) {
+                    sessions[chat.sessionId] = [];
+                }
+                sessions[chat.sessionId].push(chat);
+            });
+
+            // Sort sessions by most recent
+            const sessionIds = Object.keys(sessions).sort((a, b) => {
+                const aLatest = Math.max(...sessions[a].map(c => new Date(c.timestamp || 0)));
+                const bLatest = Math.max(...sessions[b].map(c => new Date(c.timestamp || 0)));
+                return bLatest - aLatest;
+            });
+
+            container.innerHTML = sessionIds.map(sessionId => {
+                const sessionChats = sessions[sessionId].sort((a, b) => 
+                    new Date(a.timestamp || 0) - new Date(b.timestamp || 0)
+                );
+                const firstMessage = sessionChats[0];
+                if (!firstMessage || !firstMessage.timestamp) {
+                    return '';
+                }
+                const date = new Date(firstMessage.timestamp);
+                const formattedDate = date.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                const userId = firstMessage.userId || 'Guest';
+                const userIdDisplay = userId.length > 20 ? userId.substring(0, 20) + '...' : userId;
+
+                return `
+                    <div class="chat-session" data-session-id="${sessionId}">
+                        <div class="chat-session-header">
+                            <div>
+                                <h4>Chat Session - ${formattedDate}</h4>
+                                ${userId !== 'Guest' ? `<div style="font-size: 11px; color: #667eea; margin-top: 4px;">👤 User: ${userIdDisplay}</div>` : '<div style="font-size: 11px; color: #999; margin-top: 4px;">👤 Guest Session</div>'}
+                            </div>
+                            <span style="font-size: 12px; color: #999;">${sessionChats.length} messages</span>
+                        </div>
+                        <div class="chat-messages">
+                            ${sessionChats.map(chat => {
+                                const chatDate = chat.timestamp ? new Date(chat.timestamp) : new Date();
+                                const messageText = (chat.message || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                                return `
+                                <div class="chat-message ${chat.isUser ? 'user' : 'ai'}" data-timestamp="${chat.timestamp || ''}">
+                                    <div class="chat-message-header">
+                                        <span>${chat.isUser ? '👤 Customer' : '🤖 AI'} ${chat.source ? `(${chat.source === 'ai' ? 'AI' : 'Fallback'})` : ''}</span>
+                                        <span>${chatDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
+                                    </div>
+                                    <div style="line-height: 1.6; white-space: pre-wrap; word-wrap: break-word;">${messageText}</div>
+                                </div>
+                            `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Scroll to bottom to show latest messages
+            setTimeout(() => {
+                const chatsList = document.getElementById('chatsList');
+                if (chatsList) {
+                    chatsList.scrollTop = chatsList.scrollHeight;
+                }
+            }, 100);
+        }
+
+        // Store customers data for filtering
+        let allCustomersData = [];
+
+        // Load and display users (customers)
+        async function loadUsers() {
+            try {
+                const db = await waitForFirebase();
+                if (!db) {
+                    throw new Error('Database not available');
+                }
+                
+                const usersRef = window.firebaseRef(db, 'users');
+                const snapshot = await window.firebaseGet(usersRef);
+                const container = document.getElementById('usersList');
+                
+                if (!snapshot.exists() || Object.keys(snapshot.val()).length === 0) {
+                    const header = container.querySelector('div[style*="padding: 24px"]');
+                    if (header) {
+                        container.innerHTML = header.outerHTML + `
+                            <div class="empty-state" style="padding: 80px 20px;">
+                                <div class="empty-state-icon">👥</div>
+                                <h3>No Customers Yet</h3>
+                                <p>Customer accounts will appear here once they sign up.</p>
+                            </div>
+                        `;
+                    } else {
+                        container.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-state-icon">👥</div>
+                                <h3>No Customers Yet</h3>
+                                <p>Customer accounts will appear here once they sign up.</p>
+                            </div>
+                        `;
+                    }
+                    return;
+                }
+                
+                const users = snapshot.val();
+                const usersArray = Object.keys(users).map(uid => ({
+                    uid: uid,
+                    ...users[uid]
+                }));
+                
+                // Get appointments and chats for each user
+                const appointments = await getAllAppointments();
+                const chats = await getAllChatLogs();
+                
+                // Store for filtering
+                allCustomersData = usersArray.map(user => {
+                    const userAppointments = appointments.filter(apt => apt.userId === user.uid);
+                    const userChats = chats.filter(chat => chat.userId === user.uid);
+                    const completedAppts = userAppointments.filter(apt => apt.status === 'completed').length;
+                    const totalSpent = userAppointments
+                        .filter(apt => apt.status === 'completed')
+                        .reduce((sum, apt) => {
+                            const price = parsePrice(apt.price);
+                            return sum + price;
+                        }, 0);
+                    
+                    return {
+                        ...user,
+                        appointments: userAppointments,
+                        chats: userChats,
+                        completedAppointments: completedAppts,
+                        totalSpent: totalSpent,
+                        appointmentCount: userAppointments.length,
+                        chatCount: userChats.length
+                    };
+                });
+                
+                // Apply filters
+                filterCustomers();
+            } catch (error) {
+                console.error('Error loading users:', error);
+                const container = document.getElementById('usersList');
+                if (container) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">⚠️</div>
+                            <h3>Error Loading Customers</h3>
+                            <p>${error.message}</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Filter and search customers
+        function filterCustomers() {
+            const searchInput = document.getElementById('customerSearch');
+            const filterSelect = document.getElementById('customerFilter');
+            const container = document.getElementById('usersList');
+            
+            if (!container || allCustomersData.length === 0) return;
+            
+            const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            const filterValue = filterSelect ? filterSelect.value : 'all';
+            
+            let filtered = allCustomersData;
+            
+            // Apply search filter
+            if (searchTerm) {
+                filtered = filtered.filter(customer => {
+                    const name = (customer.displayName || customer.name || '').toLowerCase();
+                    const email = (customer.email || '').toLowerCase();
+                    const phone = (customer.phone || '').toLowerCase();
+                    return name.includes(searchTerm) || email.includes(searchTerm) || phone.includes(searchTerm);
+                });
+            }
+            
+            // Apply status filter
+            if (filterValue === 'active') {
+                filtered = filtered.filter(c => c.appointmentCount > 0 || c.chatCount > 0);
+            } else if (filterValue === 'vip') {
+                filtered = filtered.filter(c => c.totalSpent >= 500 || c.appointmentCount >= 5);
+            } else if (filterValue === 'recent') {
+                const thirtyDaysAgo = new Date();
+                thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                filtered = filtered.filter(c => {
+                    const createdDate = new Date(c.createdAt || 0);
+                    return createdDate >= thirtyDaysAgo;
+                });
+            }
+            
+            // Sort by total spent (highest first) or by name
+            filtered.sort((a, b) => {
+                if (b.totalSpent !== a.totalSpent) {
+                    return b.totalSpent - a.totalSpent;
+                }
+                const nameA = (a.displayName || a.name || '').toLowerCase();
+                const nameB = (b.displayName || b.name || '').toLowerCase();
+                return nameA.localeCompare(nameB);
+            });
+            
+            renderCustomers(filtered, container);
+        }
+
+        // Render customers list
+        function renderCustomers(customers, container) {
+            const header = container.querySelector('div[style*="padding: 24px"]');
+            const headerHTML = header ? header.outerHTML : '';
+            
+            if (customers.length === 0) {
+                container.innerHTML = headerHTML + `
+                    <div class="empty-state" style="padding: 80px 20px;">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3>No Customers Found</h3>
+                        <p>Try adjusting your search or filter criteria.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = headerHTML + customers.map(customer => {
+                const initials = (customer.displayName || customer.name || customer.email?.split('@')[0] || 'U').split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                const memberSince = customer.createdAt ? new Date(customer.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Recently';
+                const isVIP = customer.totalSpent >= 500 || customer.appointmentCount >= 5;
+                const lastAppointment = customer.appointments.length > 0 
+                    ? customer.appointments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0]
+                    : null;
+                const lastAppointmentDate = lastAppointment 
+                    ? new Date(lastAppointment.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+                    : 'Never';
+                
+                return `
+                    <div class="appointment-item customer-item" data-customer-id="${customer.uid}" onclick="viewCustomerDetails('${customer.uid}')" style="cursor: pointer;">
+                        <div class="appointment-header">
+                            <div class="appointment-info" style="display: flex; align-items: center; gap: 16px;">
+                                <div style="position: relative;">
+                                    <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: 600; flex-shrink: 0; border: ${isVIP ? '3px solid #fbbf24' : 'none'};">
+                                        ${initials}
+                                    </div>
+                                    ${isVIP ? '<div style="position: absolute; top: -5px; right: -5px; background: #fbbf24; color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;">⭐</div>' : ''}
+                                </div>
+                                <div style="flex: 1;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <h4 style="margin: 0;">${customer.displayName || customer.name || customer.email?.split('@')[0] || 'User'}</h4>
+                                        ${isVIP ? '<span class="status-badge" style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: white; font-size: 10px; padding: 4px 8px;">VIP</span>' : ''}
+                                    </div>
+                                    <div style="font-size: 13px; color: #666; margin-top: 4px;">
+                                        ${customer.email || 'No email'} ${customer.phone ? `• ${customer.phone}` : ''}
+                                    </div>
+                                    <div style="font-size: 12px; color: #999; margin-top: 4px;">
+                                        Member since ${memberSince} • Last visit: ${lastAppointmentDate}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="appointment-details">
+                            <span><strong>📅 Appointments:</strong> ${customer.appointmentCount}</span>
+                            <span><strong>✅ Completed:</strong> ${customer.completedAppointments}</span>
+                            <span><strong>💰 Total Spent:</strong> $${customer.totalSpent.toLocaleString()}</span>
+                            <span><strong>💬 Chat Messages:</strong> ${customer.chatCount}</span>
+                            <span><strong>📊 Avg. Order:</strong> $${customer.appointmentCount > 0 ? Math.round(customer.totalSpent / customer.appointmentCount) : 0}</span>
+                            <span><strong>🆔 User ID:</strong> ${customer.uid.substring(0, 12)}...</span>
+                        </div>
+                        ${customer.appointments.length > 0 ? `
+                            <div style="margin-top: 16px; padding: 16px; background: rgba(102, 126, 234, 0.05); border-radius: 12px;">
+                                <div style="font-size: 13px; font-weight: 600; color: #667eea; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                                    <span>Recent Appointments:</span>
+                                    <button class="btn btn-primary" style="padding: 6px 12px; font-size: 11px;" onclick="event.stopPropagation(); viewCustomerDetails('${customer.uid}')">View All</button>
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 8px;">
+                                    ${customer.appointments.slice(0, 3).map(apt => {
+                                        const aptDate = new Date(apt.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                                        return `
+                                            <div style="font-size: 12px; color: #666; padding: 8px; background: white; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                                                <span>${apt.serviceName || 'Phone Repair'} - ${apt.phoneModel || 'N/A'}</span>
+                                                <span class="status-badge status-${apt.status}" style="font-size: 10px; padding: 4px 8px;">${apt.status}</span>
+                                                <span style="font-size: 11px; color: #999;">${aptDate}</span>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                    ${customer.appointments.length > 3 ? `<div style="font-size: 11px; color: #999; font-style: italic; text-align: center; margin-top: 4px;">... and ${customer.appointments.length - 3} more appointments</div>` : ''}
+                                </div>
+                            </div>
+                        ` : ''}
+                        <div class="appointment-actions" onclick="event.stopPropagation();">
+                            <button class="btn btn-primary" onclick="viewCustomerDetails('${customer.uid}')">👁️ View Details</button>
+                            <button class="btn" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%); color: #667eea;" onclick="editCustomer('${customer.uid}')">✏️ Edit</button>
+                            <button class="btn" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%); color: #667eea;" onclick="viewCustomerHistory('${customer.uid}')">📋 History</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // View customer details
+        async function viewCustomerDetails(customerId) {
+            const customer = allCustomersData.find(c => c.uid === customerId);
+            if (!customer) {
+                alert('Customer not found');
+                return;
+            }
+            
+            const appointments = customer.appointments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            const chats = customer.chats.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            const modal = document.createElement('div');
+            modal.className = 'customer-modal';
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px;';
+            modal.onclick = (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            };
+            
+            const initials = (customer.displayName || customer.name || customer.email?.split('@')[0] || 'U').split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+            const isVIP = customer.totalSpent >= 500 || customer.appointmentCount >= 5;
+            
+            modal.innerHTML = `
+                <div style="background: white; border-radius: 20px; max-width: 900px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);" onclick="event.stopPropagation();">
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 20px;">
+                            <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 600; border: ${isVIP ? '3px solid #fbbf24' : 'none'};">
+                                ${initials}
+                            </div>
+                            <div>
+                                <h2 style="margin: 0 0 8px 0; font-size: 28px;">${customer.displayName || customer.name || 'Customer'}</h2>
+                                <div style="font-size: 14px; opacity: 0.9;">
+                                    ${customer.email || 'No email'} ${customer.phone ? `• ${customer.phone}` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="this.closest('.customer-modal').remove()" style="background: rgba(255, 255, 255, 0.2); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; font-size: 24px; cursor: pointer;">&times;</button>
+                    </div>
+                    <div style="padding: 30px;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                            <div style="padding: 20px; background: rgba(102, 126, 234, 0.05); border-radius: 12px; text-align: center;">
+                                <div style="font-size: 32px; font-weight: 700; color: #667eea; margin-bottom: 8px;">${customer.appointmentCount}</div>
+                                <div style="font-size: 13px; color: #666;">Total Appointments</div>
+                            </div>
+                            <div style="padding: 20px; background: rgba(16, 185, 129, 0.05); border-radius: 12px; text-align: center;">
+                                <div style="font-size: 32px; font-weight: 700; color: #10b981; margin-bottom: 8px;">${customer.completedAppointments}</div>
+                                <div style="font-size: 13px; color: #666;">Completed</div>
+                            </div>
+                            <div style="padding: 20px; background: rgba(251, 191, 36, 0.05); border-radius: 12px; text-align: center;">
+                                <div style="font-size: 32px; font-weight: 700; color: #f59e0b; margin-bottom: 8px;">$${customer.totalSpent.toLocaleString()}</div>
+                                <div style="font-size: 13px; color: #666;">Total Spent</div>
+                            </div>
+                            <div style="padding: 20px; background: rgba(102, 126, 234, 0.05); border-radius: 12px; text-align: center;">
+                                <div style="font-size: 32px; font-weight: 700; color: #667eea; margin-bottom: 8px;">${customer.chatCount}</div>
+                                <div style="font-size: 13px; color: #666;">Chat Messages</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 30px;">
+                            <h3 style="margin: 0 0 20px 0; font-size: 18px; color: #1a1a1a;">Appointment History</h3>
+                            ${appointments.length > 0 ? `
+                                <div style="max-height: 300px; overflow-y: auto;">
+                                    ${appointments.map(apt => {
+                                        const date = new Date(apt.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                                        return `
+                                            <div style="padding: 16px; background: #f9fafb; border-radius: 12px; margin-bottom: 12px;">
+                                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                                                    <div>
+                                                        <div style="font-weight: 600; color: #1a1a1a; margin-bottom: 4px;">${apt.serviceName || 'Phone Repair'}</div>
+                                                        <div style="font-size: 12px; color: #666;">${apt.phoneModel || 'N/A'} • ${apt.price || 'Price TBD'}</div>
+                                                    </div>
+                                                    <span class="status-badge status-${apt.status}">${apt.status}</span>
+                                                </div>
+                                                <div style="font-size: 11px; color: #999;">${date}</div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : '<p style="color: #999; text-align: center; padding: 40px;">No appointments yet</p>'}
+                        </div>
+                        
+                        <div style="display: flex; gap: 12px;">
+                            <button class="btn btn-primary" onclick="editCustomer('${customer.uid}'); this.closest('.customer-modal').remove();">✏️ Edit Customer</button>
+                            <button class="btn" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%); color: #667eea;" onclick="viewCustomerHistory('${customer.uid}'); this.closest('.customer-modal').remove();">📋 View Full History</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // Edit customer
+        async function editCustomer(customerId) {
+            const customer = allCustomersData.find(c => c.uid === customerId);
+            if (!customer) {
+                alert('Customer not found');
+                return;
+            }
+            
+            const newName = prompt('Enter customer name:', customer.displayName || customer.name || '');
+            if (newName === null) return;
+            
+            const newPhone = prompt('Enter phone number:', customer.phone || '');
+            if (newPhone === null) return;
+            
+            try {
+                const db = await waitForFirebase();
+                if (!db) throw new Error('Database not available');
+                
+                const userRef = window.firebaseRef(db, `users/${customerId}`);
+                await window.firebaseUpdate(userRef, {
+                    displayName: newName,
+                    name: newName,
+                    phone: newPhone,
+                    updatedAt: new Date().toISOString()
+                });
+                
+                showNotification('✅ Customer updated successfully!');
+                await loadUsers();
+            } catch (error) {
+                console.error('Error updating customer:', error);
+                alert('Error updating customer: ' + error.message);
+            }
+        }
+
+        // View customer history
+        async function viewCustomerHistory(customerId) {
+            const customer = allCustomersData.find(c => c.uid === customerId);
+            if (!customer) {
+                alert('Customer not found');
+                return;
+            }
+            
+            // Switch to appointments tab and filter by customer
+            showTab('appointments');
+            showNotification(`Viewing history for ${customer.displayName || customer.name || 'Customer'}`);
+        }
+
+        // Refresh customers
+        function refreshCustomers() {
+            loadUsers();
+            showNotification('🔄 Refreshing customer data...');
+        }
+
+        // Wait for Firebase
+        async function waitForFirebase(maxWait = 5000) {
+            return new Promise((resolve, reject) => {
+                if (window.firebaseDatabase && window.firebaseReady) {
+                    resolve(window.firebaseDatabase);
+                    return;
+                }
+                
+                const startTime = Date.now();
+                const checkInterval = setInterval(() => {
+                    if (window.firebaseDatabase && window.firebaseReady) {
+                        clearInterval(checkInterval);
+                        resolve(window.firebaseDatabase);
+                    } else if (Date.now() - startTime > maxWait) {
+                        clearInterval(checkInterval);
+                        reject(new Error('Firebase initialization timeout'));
+                    }
+                }, 100);
+                
+                window.addEventListener('firebaseReady', () => {
+                    clearInterval(checkInterval);
+                    resolve(window.firebaseDatabase);
+                }, { once: true });
+            });
+        }
+
+        // Update statistics from current data
+        async function updateStatistics() {
+            try {
+                const stats = await getStatistics();
+                document.getElementById('statTotalChats').textContent = stats.totalChats;
+                document.getElementById('statUniqueSessions').textContent = stats.uniqueSessions;
+                document.getElementById('statTotalAppointments').textContent = stats.totalAppointments;
+                document.getElementById('statPendingAppointments').textContent = stats.pendingAppointments;
+            } catch (error) {
+                console.error('Error updating statistics:', error);
+            }
+        }
+
+        // Calculate revenue from price string (e.g., "$149" -> 149)
+        function parsePrice(priceString) {
+            if (!priceString || priceString === 'Contact for quote') return 0;
+            const match = priceString.match(/\$?(\d+)/);
+            return match ? parseInt(match[1]) : 0;
+        }
+
+        // Load and display revenue summary
+        async function loadRevenueSummary() {
+            try {
+                const appointments = await getAllAppointments();
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                const startOfWeek = new Date(today);
+                startOfWeek.setDate(today.getDate() - today.getDay());
+                
+                const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+                
+                let revenueToday = 0;
+                let revenueWeek = 0;
+                let revenueMonth = 0;
+                let revenueTotal = 0;
+                
+                appointments.forEach(apt => {
+                    if (apt.status === 'cancelled') return;
+                    
+                    const price = parsePrice(apt.price);
+                    const aptDate = new Date(apt.createdAt);
+                    
+                    revenueTotal += price;
+                    
+                    if (aptDate >= startOfMonth) {
+                        revenueMonth += price;
+                    }
+                    
+                    if (aptDate >= startOfWeek) {
+                        revenueWeek += price;
+                    }
+                    
+                    if (aptDate >= today) {
+                        revenueToday += price;
+                    }
+                });
+                
+                document.getElementById('revenueToday').textContent = `$${revenueToday.toLocaleString()}`;
+                document.getElementById('revenueWeek').textContent = `$${revenueWeek.toLocaleString()}`;
+                document.getElementById('revenueMonth').textContent = `$${revenueMonth.toLocaleString()}`;
+                document.getElementById('revenueTotal').textContent = `$${revenueTotal.toLocaleString()}`;
+                
+                // Update change indicators (simplified - could be enhanced with historical data)
+                const todayChange = document.getElementById('revenueTodayChange');
+                if (revenueToday > 0) {
+                    todayChange.innerHTML = '<span>📈</span> <span>Active today</span>';
+                } else {
+                    todayChange.innerHTML = '<span>📊</span> <span>No revenue yet</span>';
+                }
+                
+            } catch (error) {
+                console.error('Error loading revenue summary:', error);
+            }
+        }
+
+        // Load and display today's appointments
+        async function loadTodaysOverview() {
+            try {
+                const appointments = await getAllAppointments();
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                
+                const todaysAppts = appointments.filter(apt => {
+                    const aptDate = new Date(apt.createdAt);
+                    return aptDate >= today && aptDate < tomorrow && apt.status !== 'cancelled';
+                });
+                
+                const container = document.getElementById('todaysAppointments');
+                
+                if (todaysAppts.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-overview">
+                            <div style="font-size: 48px; margin-bottom: 12px;">📅</div>
+                            <p>No appointments scheduled for today</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Sort by time if available
+                todaysAppts.sort((a, b) => {
+                    const timeA = a.timeSlot || '';
+                    const timeB = b.timeSlot || '';
+                    return timeA.localeCompare(timeB);
+                });
+                
+                container.innerHTML = todaysAppts.slice(0, 5).map(apt => {
+                    const time = apt.timeSlot || 'Time TBD';
+                    const price = apt.price || 'Price TBD';
+                    return `
+                        <div class="overview-item">
+                            <div class="overview-item-title">${apt.serviceName || 'Phone Repair'}</div>
+                            <div class="overview-item-details">
+                                <span>📱 ${apt.phoneModel || 'N/A'}</span>
+                                <span>⏰ ${time}</span>
+                                <span>💰 ${price}</span>
+                                <span class="status-badge status-${apt.status}">${apt.status}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Error loading today\'s overview:', error);
+            }
+        }
+
+        // Load and display recent activity
+        async function loadRecentActivity() {
+            try {
+                const appointments = await getAllAppointments();
+                const chats = await getAllChatLogs();
+                
+                // Combine and sort by timestamp
+                const activities = [];
+                
+                appointments.forEach(apt => {
+                    activities.push({
+                        type: 'appointment',
+                        timestamp: new Date(apt.createdAt),
+                        data: apt
+                    });
+                });
+                
+                chats.forEach(chat => {
+                    activities.push({
+                        type: 'chat',
+                        timestamp: new Date(chat.timestamp),
+                        data: chat
+                    });
+                });
+                
+                // Sort by most recent
+                activities.sort((a, b) => b.timestamp - a.timestamp);
+                
+                const container = document.getElementById('recentActivity');
+                
+                if (activities.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-overview">
+                            <div style="font-size: 48px; margin-bottom: 12px;">💬</div>
+                            <p>No recent activity</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = activities.slice(0, 5).map(activity => {
+                    const timeAgo = getTimeAgo(activity.timestamp);
+                    
+                    if (activity.type === 'appointment') {
+                        const apt = activity.data;
+                        return `
+                            <div class="overview-item">
+                                <div class="overview-item-title">📅 New Appointment: ${apt.serviceName || 'Phone Repair'}</div>
+                                <div class="overview-item-details">
+                                    <span>📱 ${apt.phoneModel || 'N/A'}</span>
+                                    <span>💰 ${apt.price || 'Price TBD'}</span>
+                                    <span>🕐 ${timeAgo}</span>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        const chat = activity.data;
+                        const message = chat.message ? (chat.message.length > 50 ? chat.message.substring(0, 50) + '...' : chat.message) : 'Message';
+                        return `
+                            <div class="overview-item">
+                                <div class="overview-item-title">💬 ${chat.isUser ? 'Customer' : 'AI'}: ${message}</div>
+                                <div class="overview-item-details">
+                                    <span>🕐 ${timeAgo}</span>
+                                    ${chat.source ? `<span>${chat.source === 'ai' ? '✨ AI' : '📋 Fallback'}</span>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }
+                }).join('');
+                
+            } catch (error) {
+                console.error('Error loading recent activity:', error);
+            }
+        }
+
+        // Helper function to get time ago string
+        function getTimeAgo(date) {
+            const now = new Date();
+            const diff = now - date;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+            
+            if (minutes < 1) return 'Just now';
+            if (minutes < 60) return `${minutes}m ago`;
+            if (hours < 24) return `${hours}h ago`;
+            if (days < 7) return `${days}d ago`;
+            return date.toLocaleDateString();
+        }
+
+        // AI Configuration (using Hugging Face - free, no API key needed)
+        const AI_CONFIG = {
+            model: 'gpt2' // Free text generation model
+        };
+
+        // Load and generate AI insights
+        async function loadAIInsights() {
+            const container = document.getElementById('aiInsightsContent');
+            const statusEl = document.getElementById('aiStatus');
+            const refreshBtn = document.getElementById('aiRefreshBtn');
+            
+            if (!container) return;
+            
+            // Show loading state
+            container.innerHTML = `
+                <div class="ai-loading">
+                    <div class="ai-loading-spinner"></div>
+                    <p>AI is analyzing your business data...</p>
+                </div>
+            `;
+            statusEl.textContent = 'Analyzing...';
+            statusEl.className = 'ai-status';
+            refreshBtn.disabled = true;
+            
+            try {
+                // Get business data
+                const appointments = await getAllAppointments();
+                const chats = await getAllChatLogs();
+                
+                // Calculate business metrics
+                const totalRevenue = appointments
+                    .filter(apt => apt.status !== 'cancelled')
+                    .reduce((sum, apt) => sum + parsePrice(apt.price), 0);
+                
+                const today = new Date();
+                const thisWeek = appointments.filter(apt => {
+                    const aptDate = new Date(apt.createdAt);
+                    const weekAgo = new Date(today);
+                    weekAgo.setDate(weekAgo.getDate() - 7);
+                    return aptDate >= weekAgo && apt.status !== 'cancelled';
+                });
+                
+                const pendingCount = appointments.filter(apt => apt.status === 'pending').length;
+                const completedCount = appointments.filter(apt => apt.status === 'completed').length;
+                
+                // Get most common services
+                const serviceCounts = {};
+                appointments.forEach(apt => {
+                    const service = apt.serviceType || 'other';
+                    serviceCounts[service] = (serviceCounts[service] || 0) + 1;
+                });
+                const topService = Object.entries(serviceCounts).sort((a, b) => b[1] - a[1])[0];
+                
+                // Get most common phone models
+                const phoneCounts = {};
+                appointments.forEach(apt => {
+                    const phone = apt.phoneModel || 'Unknown';
+                    phoneCounts[phone] = (phoneCounts[phone] || 0) + 1;
+                });
+                const topPhone = Object.entries(phoneCounts).sort((a, b) => b[1] - a[1])[0];
+                
+                // Prepare data summary for AI
+                const businessSummary = {
+                    totalAppointments: appointments.length,
+                    totalRevenue: totalRevenue,
+                    thisWeekAppointments: thisWeek.length,
+                    thisWeekRevenue: thisWeek.reduce((sum, apt) => sum + parsePrice(apt.price), 0),
+                    pendingAppointments: pendingCount,
+                    completedAppointments: completedCount,
+                    totalChats: chats.length,
+                    topService: topService ? `${topService[0]} (${topService[1]} times)` : 'N/A',
+                    topPhone: topPhone ? `${topPhone[0]} (${topPhone[1]} times)` : 'N/A',
+                    averagePrice: appointments.length > 0 ? 
+                        Math.round(appointments.reduce((sum, apt) => sum + parsePrice(apt.price), 0) / appointments.length) : 0
+                };
+                
+                // Generate AI insights
+                const insights = await generateAIInsights(businessSummary);
+                
+                // Display insights
+                container.innerHTML = insights.map(insight => `
+                    <div class="ai-insight-card">
+                        <div class="ai-insight-title">${insight.icon} ${insight.title}</div>
+                        <div class="ai-insight-content">${insight.content}</div>
+                    </div>
+                `).join('');
+                
+                statusEl.textContent = 'AI Active';
+                statusEl.className = 'ai-status active';
+                refreshBtn.disabled = false;
+                
+            } catch (error) {
+                console.error('Error loading AI insights:', error);
+                // Fallback to rule-based insights
+                generateFallbackInsights();
+                refreshBtn.disabled = false;
+            }
+        }
+
+        // Generate AI insights using Hugging Face API
+        async function generateAIInsights(businessData) {
+            try {
+                const prompt = `Analyze this phone repair shop business data and provide 3 key insights:
+
+Business Metrics:
+- Total Appointments: ${businessData.totalAppointments}
+- Total Revenue: $${businessData.totalRevenue}
+- This Week: ${businessData.thisWeekAppointments} appointments, $${businessData.thisWeekRevenue} revenue
+- Pending: ${businessData.pendingAppointments}, Completed: ${businessData.completedAppointments}
+- Total Chats: ${businessData.totalChats}
+- Most Common Service: ${businessData.topService}
+- Most Common Phone: ${businessData.topPhone}
+- Average Price: $${businessData.averagePrice}
+
+Provide 3 concise business insights (one sentence each) focusing on:
+1. Performance trends
+2. Customer behavior patterns
+3. Actionable recommendations
+
+Format as: "1. [insight] 2. [insight] 3. [insight]"`;
+
+                const response = await fetch(
+                    `https://api-inference.huggingface.co/models/${AI_CONFIG.model}`,
+                    {
+                        headers: { 'Content-Type': 'application/json' },
+                        method: 'POST',
+                        body: JSON.stringify({
+                            inputs: prompt,
+                            parameters: {
+                                max_new_tokens: 200,
+                                temperature: 0.7,
+                                return_full_text: false,
+                                do_sample: true
+                            }
+                        })
+                    }
+                );
+
+                if (response.ok) {
+                    const data = await response.json();
+                    let text = '';
+                    
+                    if (Array.isArray(data) && data[0]?.generated_text) {
+                        text = data[0].generated_text.trim();
+                    } else if (data.generated_text) {
+                        text = data.generated_text.trim();
+                    }
+                    
+                    // Parse AI response and format insights
+                    return parseAIResponse(text, businessData);
+                } else {
+                    throw new Error('AI API unavailable');
+                }
+            } catch (error) {
+                console.error('AI generation error:', error);
+                throw error;
+            }
+        }
+
+        // Parse AI response into structured insights
+        function parseAIResponse(text, businessData) {
+            // Extract numbered insights
+            const insights = [];
+            const lines = text.split(/[0-9]+\./).filter(line => line.trim().length > 0);
+            
+            if (lines.length >= 3) {
+                insights.push({
+                    icon: '📈',
+                    title: 'Performance Analysis',
+                    content: lines[0].trim()
+                });
+                insights.push({
+                    icon: '👥',
+                    title: 'Customer Insights',
+                    content: lines[1].trim()
+                });
+                insights.push({
+                    icon: '💡',
+                    title: 'Recommendations',
+                    content: lines[2].trim()
+                });
+            } else {
+                // Fallback if parsing fails
+                throw new Error('Failed to parse AI response');
+            }
+            
+            return insights;
+        }
+
+        // Generate fallback insights when AI is unavailable
+        async function generateFallbackInsights() {
+            const container = document.getElementById('aiInsightsContent');
+            const statusEl = document.getElementById('aiStatus');
+            
+            try {
+                const appointments = await getAllAppointments();
+                const chats = await getAllChatLogs();
+                
+                const totalRevenue = appointments
+                    .filter(apt => apt.status !== 'cancelled')
+                    .reduce((sum, apt) => sum + parsePrice(apt.price), 0);
+                
+                const pendingCount = appointments.filter(apt => apt.status === 'pending').length;
+                const completedCount = appointments.filter(apt => apt.status === 'completed').length;
+                const completionRate = appointments.length > 0 ? 
+                    Math.round((completedCount / appointments.length) * 100) : 0;
+                
+                const uniqueSessions = new Set(chats.map(c => c.sessionId)).size;
+                
+                const insights = [
+                    {
+                        icon: '📊',
+                        title: 'Business Performance',
+                        content: `You have ${appointments.length} total appointments with $${totalRevenue.toLocaleString()} in revenue. ${completionRate}% completion rate shows ${completedCount > pendingCount ? 'strong' : 'room for improvement in'} customer follow-through.`
+                    },
+                    {
+                        icon: '💬',
+                        title: 'Customer Engagement',
+                        content: `Your AI chat has handled ${chats.length} messages across ${uniqueSessions} unique sessions. This indicates ${chats.length > 50 ? 'strong' : 'growing'} customer engagement.`
+                    },
+                    {
+                        icon: '🎯',
+                        title: 'Action Items',
+                        content: pendingCount > 0 ? 
+                            `You have ${pendingCount} pending appointments. Consider following up to confirm and convert them. Focus on completing existing appointments to boost revenue.` :
+                            `Great job! No pending appointments. Focus on generating new leads and maintaining customer satisfaction.`
+                    }
+                ];
+                
+                if (container) {
+                    container.innerHTML = insights.map(insight => `
+                        <div class="ai-insight-card">
+                            <div class="ai-insight-title">${insight.icon} ${insight.title}</div>
+                            <div class="ai-insight-content">${insight.content}</div>
+                        </div>
+                    `).join('');
+                }
+                
+                if (statusEl) {
+                    statusEl.textContent = 'Rule-based Analysis';
+                    statusEl.className = 'ai-status';
+                }
+            } catch (error) {
+                console.error('Error generating fallback insights:', error);
+            }
+        }
+
+        // Setup real-time listeners when Firebase is ready
+        window.addEventListener('load', () => {
+            setTimeout(setupRealtimeListeners, 1000);
+        });
+    </script>
+</body>
+</html>
