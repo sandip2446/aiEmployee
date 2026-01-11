@@ -1439,31 +1439,22 @@
     </div>
 
     <!-- Firebase SDK -->
-    <!-- Try ES module first, fallback to legacy if it fails -->
-    <script type="module">
-        // Try to load as ES module
-        import('./firebase-config.js').catch(error => {
-            console.warn('⚠️ ES module failed, trying legacy mode...', error);
-            // Load legacy version
+    <!-- Use legacy version for better Netlify compatibility -->
+    <script>
+        // Load Firebase using legacy compat library (more reliable on Netlify)
+        (function() {
+            console.log('🔄 Loading Firebase (legacy mode for Netlify compatibility)...');
             const script = document.createElement('script');
             script.src = 'firebase-config-legacy.js';
-            script.onerror = () => {
-                console.error('❌ Both module and legacy Firebase loading failed');
-                window.firebaseError = new Error('Firebase loading failed - Please use a web server (not file://)');
-                window.dispatchEvent(new CustomEvent('firebaseError', { detail: { message: 'Firebase loading failed' } }));
+            script.onerror = function() {
+                console.error('❌ Failed to load Firebase configuration');
+                window.firebaseError = new Error('Firebase loading failed');
+                window.dispatchEvent(new CustomEvent('firebaseError', { 
+                    detail: { message: 'Firebase loading failed - Please check your deployment' } 
+                }));
             };
             document.head.appendChild(script);
-        });
-    </script>
-    <!-- Fallback: Load legacy version if modules not supported -->
-    <script>
-        // Check if modules are supported, if not load legacy immediately
-        if (!('noModule' in HTMLScriptElement.prototype)) {
-            console.log('📦 Loading Firebase in legacy mode (no module support)');
-            const script = document.createElement('script');
-            script.src = 'firebase-config-legacy.js';
-            document.head.appendChild(script);
-        }
+        })();
     </script>
     <script src="dataStorage.js"></script>
     <script src="auth.js"></script>

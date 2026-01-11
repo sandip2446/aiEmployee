@@ -11,26 +11,22 @@
     <!-- face-api.js for image analysis -->
     <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
     <!-- Firebase SDK -->
-    <!-- Try ES module first, fallback to legacy if it fails -->
-    <script type="module">
-        // Try to load as ES module
-        import('./firebase-config.js').catch(error => {
-            console.warn('⚠️ ES module failed, trying legacy mode...', error);
-            // Load legacy version
-            const script = document.createElement('script');
-            script.src = 'firebase-config-legacy.js';
-            document.head.appendChild(script);
-        });
-    </script>
-    <!-- Fallback: Load legacy version if modules not supported -->
+    <!-- Use legacy version for better Netlify compatibility -->
     <script>
-        // Check if modules are supported, if not load legacy immediately
-        if (!('noModule' in HTMLScriptElement.prototype)) {
-            console.log('📦 Loading Firebase in legacy mode (no module support)');
+        // Load Firebase using legacy compat library (more reliable on Netlify)
+        (function() {
+            console.log('🔄 Loading Firebase (legacy mode for Netlify compatibility)...');
             const script = document.createElement('script');
             script.src = 'firebase-config-legacy.js';
+            script.onerror = function() {
+                console.error('❌ Failed to load Firebase configuration');
+                window.firebaseError = new Error('Firebase loading failed');
+                window.dispatchEvent(new CustomEvent('firebaseError', { 
+                    detail: { message: 'Firebase loading failed - Please check your deployment' } 
+                }));
+            };
             document.head.appendChild(script);
-        }
+        })();
     </script>
 </head>
 <body>

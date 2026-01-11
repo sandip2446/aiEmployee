@@ -1,0 +1,5 @@
+# Netlify redirects file
+# This ensures all routes work correctly
+
+# Redirect all routes to index.html (for SPA)
+/*    /index.html   200
